@@ -1,0 +1,35 @@
+# Import the Active Directory module
+Import-Module ActiveDirectory
+
+# Path to the CSV file
+$CSVPath = "C:\users.csv"
+
+# Target OU Distinguished Name (update this)
+$OU = "OU=Sales,OU=Users,DC=example,DC=com"
+
+# Default password for all users
+$Password = ConvertTo-SecureString "P@ssw0rd123!" -AsPlainText -Force
+
+# Constant description for all users
+$Description = "Bulk created user accounts for Sales Department"
+
+# Import CSV and create users
+Import-Csv $CSVPath | ForEach-Object {
+    $UserName = $_.Username
+    $UPN = $_.UPN
+
+    # Create new AD user
+    New-ADUser `
+        -Name $UserName `
+        -SamAccountName $UserName `
+        -UserPrincipalName $UPN `
+        -AccountPassword $Password `
+        -Enabled $true `
+        -Path $OU `
+        -ChangePasswordAtLogon $true `
+        -Description $Description
+
+    Write-Host "✅ Created user: $UserName ($UPN)" -ForegroundColor Green
+}
+
+Write-Host "`n🎉 All users created successfully in $OU" -ForegroundColor Cyan
